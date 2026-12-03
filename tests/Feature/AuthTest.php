@@ -1,7 +1,9 @@
 <?php
 
 use Illuminate\Foundation\Auth\User;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
+use Laravel\Pulse\PulseServiceProvider;
 
 it('authorizes dashboard access', function ($environment, $status) {
     Gate::define('viewPulse', fn ($user = null) => $this->app->environment('local'));
@@ -78,3 +80,45 @@ it('doesnt use pulse middleware on other livewire requests', function () {
     // but that's expected — the key assertion is that Pulse auth is not applied.
     expect($response->status())->not->toBe(403);
 });
+
+it('applies aliased pulse middleware on livewire requests', function () {
+    $this->app['router']->aliasMiddleware('pulse.test-access', EnsurePulseTestAccess::class);
+    Config::set('pulse.middleware', ['web', 'pulse.test-access']);
+    $this->app->register(PulseServiceProvider::class, force: true);
+
+    EnsurePulseTestAccess::$allowed = true;
+
+    $response = $this->get('/pulse')->assertOk();
+
+    preg_match_all('/wire:snapshot="([^"]+)"/', $response->content(), $matches);
+    $component = collect($matches[1])
+        ->map(fn ($match) => json_decode(html_entity_decode($match)))
+        ->first(fn ($component) => $component->memo->name === 'pulse.servers');
+
+    EnsurePulseTestAccess::$allowed = false;
+
+    $this
+        ->postJson(livewireUpdateEndpoint(), [
+            '_token' => csrf_token(),
+            'components' => [
+                [
+                    'calls' => [],
+                    'snapshot' => json_encode($component),
+                    'updates' => [],
+                ],
+            ],
+        ], ['X-Livewire' => 'true'])
+        ->assertForbidden();
+});
+
+class EnsurePulseTestAccess
+{
+    public static bool $allowed = true;
+
+    public function handle($request, $next)
+    {
+        abort_unless(static::$allowed, 403);
+
+        return $next($request);
+    }
+}
