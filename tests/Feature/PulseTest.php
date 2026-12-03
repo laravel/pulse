@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Facades\Route;
 use Laravel\Pulse\Contracts\ResolvesUsers;
 use Laravel\Pulse\Contracts\Storage;
 use Laravel\Pulse\Entry;
@@ -260,6 +261,18 @@ it('strips arguments from persistent middleware', function () {
 
     expect($persistentMiddleware)->toContain(MyTestMiddleware::class);
     expect($persistentMiddleware)->not->toContain(MyTestMiddleware::class.':admin');
+});
+
+it('resolves aliases in persistent middleware', function () {
+    App::forgetInstance(LivewireManager::class);
+    Facade::clearResolvedInstance('livewire');
+    Route::aliasMiddleware('pulse.test', MyTestMiddleware::class);
+    Config::set('pulse.middleware', ['pulse.test:admin']);
+
+    $persistentMiddleware = Livewire::getPersistentMiddleware();
+
+    expect($persistentMiddleware)->toContain(MyTestMiddleware::class);
+    expect($persistentMiddleware)->not->toContain('pulse.test');
 });
 
 it('handles logout events when there is no user', function () {
