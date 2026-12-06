@@ -167,12 +167,12 @@ jobs:
           DB_PASSWORD: password
           DB_COLLATION: utf8mb4_unicode_ci
 
-  mysql-9:
+  mysql_9:
     runs-on: ubuntu-22.04
 
     services:
       mysql:
-        image: mysql:9
+        image: mysql:${{ matrix.mysql }}
         env:
           MYSQL_RANDOM_ROOT_PASSWORD: yes
           MYSQL_DATABASE: pulse
@@ -194,15 +194,18 @@ jobs:
         laravel: [13]
         livewire: [3, 4]
         stability: [prefer-stable]
+        mysql: ['9.6', '9.7']
 
-    name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }} - Livewire ${{ matrix.livewire }} - Stability ${{ matrix.stability }} - MySQL 9
+    name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }} - Livewire ${{ matrix.livewire }} - Stability ${{ matrix.stability }} - MySQL ${{ matrix.mysql }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php }}
           extensions: dom, curl, libxml, mbstring, redis, pcntl, zip, relay
@@ -219,7 +222,7 @@ jobs:
 
       - name: Require Livewire ${{ matrix.livewire }}
         run: |
-          composer require livewire/livewire:^${{ matrix.livewire }}.0 --no-interaction --no-update
+          composer require "livewire/livewire:${{ matrix.livewire == 3 && '^3.6.4' || '^4.0' }}" --no-interaction --no-update
 
       - name: Install dependencies
         run: |
@@ -232,7 +235,6 @@ jobs:
           DB_DATABASE: pulse
           DB_USERNAME: pulse
           DB_PASSWORD: password
-
 
   mariadb:
     runs-on: ubuntu-22.04

@@ -1,5 +1,14 @@
 # Upgrade Guide
 
+# MySQL 9.6 Support
+
+- [Pulse now hashes keys itself on MySQL](https://github.com/laravel/pulse/pull/495). This is required if you are using MySQL. MySQL 9.6 removed the `MD5()` function that Pulse's `key_hash` generated columns used, and MySQL 9.6 will not start while those columns exist. After updating Pulse, publish and run the new migration before upgrading MySQL. Pulse will not record data on MySQL until this migration has run.
+
+```shell
+php artisan vendor:publish --tag=pulse-migrations
+php artisan migrate
+```
+
 # Beta to 1.x
 
 - [SQL highlighting configuration was moved to the dashboard component](https://github.com/laravel/pulse/pull/356). This is required if you are disabling SQL highlighting.
