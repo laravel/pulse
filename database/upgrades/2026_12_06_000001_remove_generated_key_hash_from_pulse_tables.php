@@ -21,7 +21,7 @@ return new class extends PulseMigration
         foreach (['pulse_values', 'pulse_entries', 'pulse_aggregates'] as $table) {
             $columns = collect(Schema::getColumns($table));
 
-            if ($columns->firstWhere('name', 'key_hash')['generation'] === null) {
+            if (($columns->firstWhere('name', 'key_hash')['generation'] ?? null) === null) {
                 continue;
             }
 

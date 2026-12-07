@@ -233,6 +233,10 @@ class PulseServiceProvider extends ServiceProvider
             $this->publishesMigrations([
                 __DIR__.'/../database/migrations' => database_path('migrations'),
             ], ['pulse', 'pulse-migrations']);
+
+            $this->publishesMigrations([
+                __DIR__.'/../database/upgrades' => database_path('migrations'),
+            ], 'pulse-upgrade-migrations');
         }
     }
 
