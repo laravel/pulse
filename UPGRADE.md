@@ -2,7 +2,7 @@
 
 # 1.x to 2.x
 
-- [Pulse now hashes keys itself on MySQL](https://github.com/laravel/pulse/pull/495). This is required if you are using MySQL. MySQL 9.6 removed the `MD5()` function that Pulse's `key_hash` generated columns used, and MySQL 9.6 will not start while those columns exist. After updating Pulse, publish Pulse's migrations, overwriting the existing files, and run them before upgrading MySQL:
+[Pulse now hashes keys itself on MySQL](https://github.com/laravel/pulse/pull/495). This is required if you are using MySQL. MySQL 9.6 removed the `MD5()` function that Pulse's `key_hash` generated columns used, and MySQL 9.6 will not start while those columns exist. After updating Pulse, publish Pulse's migrations, overwriting the existing files, and run them before upgrading MySQL:
 
 ```shell
 php artisan vendor:publish --tag=pulse-migrations --force
