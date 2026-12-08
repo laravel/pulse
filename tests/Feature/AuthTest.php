@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 it('authorizes dashboard access', function ($environment, $status) {
     Gate::define('viewPulse', fn ($user = null) => $this->app->environment('local'));
@@ -43,25 +44,32 @@ it('requires authentication on livewire requests', function () {
 
     $this->assertSame(1, $authCount);
 
-    preg_match_all('/wire:snapshot="([^"]+)"/', $response->content(), $matches);
-    $component = collect($matches[1])
-        ->map(fn ($match) => json_decode(html_entity_decode($match)))
-        ->first(fn ($component) => $component->memo->name === 'pulse.servers');
+    preg_match_all('/<[^>]*wire:snapshot="[^"]+"[^>]*>/', $response->content(), $matches);
+    [$snapshot, $lazyLoadParams] = collect($matches[0])
+        ->map(fn ($tag) => [
+            json_decode(html_entity_decode(Str::match('/wire:snapshot="([^"]+)"/', $tag))),
+            Str::match("/__lazyLoad\('([^']+)'\)/", html_entity_decode($tag)),
+        ])
+        ->first(fn ($component) => $component[0]->memo->name === 'pulse.servers');
 
+    // The card is lazy, so Livewire only accepts the call that loads it.
     $this
         ->postJson(livewireUpdateEndpoint(), [
             '_token' => csrf_token(),
             'components' => [
                 [
-                    'calls' => [],
-                    'snapshot' => json_encode($component),
+                    'calls' => [
+                        ['path' => '', 'method' => '__lazyLoad', 'params' => [$lazyLoadParams]],
+                    ],
+                    'snapshot' => json_encode($snapshot),
                     'updates' => [],
                 ],
             ],
         ], ['X-Livewire' => 'true'])
         ->assertOk();
 
-    $this->assertSame(2, $authCount);
+    // Livewire 3 runs the gate again while hydrating the lazy load params.
+    expect($authCount)->toBeGreaterThan(1);
 });
 
 it('doesnt use pulse middleware on other livewire requests', function () {
