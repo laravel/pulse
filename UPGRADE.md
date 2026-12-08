@@ -14,8 +14,6 @@ The new `create_pulse_tables` migration skips tables that already exist, so it i
 
 The migration only changes tables on MySQL, where `MD5()` is no longer available in generated columns from MySQL 9.6. On MariaDB, PostgreSQL, and SQLite it does nothing, and Pulse keeps generating the key hash in the database as before.
 
-On MySQL, the migration copies each Pulse table into a new table and then swaps them. Pulse data recorded while the migration runs may be dropped.
-
 # Beta to 1.x
 
 - [SQL highlighting configuration was moved to the dashboard component](https://github.com/laravel/pulse/pull/356). This is required if you are disabling SQL highlighting.
