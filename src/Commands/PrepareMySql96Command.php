@@ -14,8 +14,8 @@ use Symfony\Component\Console\Attribute\AsCommand;
 /**
  * @internal
  */
-#[AsCommand(name: 'pulse:upgrade')]
-class UpgradeCommand extends Command
+#[AsCommand(name: 'pulse:prepare-mysql-9.6')]
+class PrepareMySql96Command extends Command
 {
     use ConfirmableTrait;
 
@@ -24,35 +24,41 @@ class UpgradeCommand extends Command
      *
      * @var string
      */
-    public $signature = 'pulse:upgrade {--force : Force the operation to run when in production}';
+    public $signature = 'pulse:prepare-mysql-9.6 {--force : Force the operation to run when in production}';
 
     /**
      * The command's description.
      *
      * @var string
      */
-    public $description = 'Upgrade the Pulse tables for the installed version of Pulse';
+    public $description = 'Prepare the Pulse tables for upgrading to MySQL 9.6';
 
     /**
      * Handle the command.
      */
     public function handle(Pulse $pulse, DatabaseManager $db): int
     {
-        return $pulse->ignore(fn () => $this->upgrade($db));
+        return $pulse->ignore(fn () => $this->prepare($db));
     }
 
     /**
-     * Upgrade the Pulse tables.
+     * Prepare the Pulse tables for MySQL 9.6.
      */
-    protected function upgrade(DatabaseManager $db): int
+    protected function prepare(DatabaseManager $db): int
     {
         $connection = $db->connection(Config::get('pulse.storage.database.connection'));
+
+        if ($connection->getDriverName() !== 'mysql') {
+            $this->components->info('Pulse is not using MySQL, so there is nothing to prepare.');
+
+            return Command::SUCCESS;
+        }
 
         $tables = collect(['pulse_values', 'pulse_entries', 'pulse_aggregates'])
             ->filter(fn ($table) => $this->hasGeneratedKeyHash($connection, $table));
 
         if ($tables->isEmpty()) {
-            $this->components->info('Pulse tables are already up to date.');
+            $this->components->info('Pulse tables are ready for MySQL 9.6.');
 
             return Command::SUCCESS;
         }
@@ -66,6 +72,8 @@ class UpgradeCommand extends Command
             fn () => $this->removeGeneratedKeyHash($connection, $table),
         ));
 
+        $this->components->info('Pulse tables are ready for MySQL 9.6.');
+
         return Command::SUCCESS;
     }
 
@@ -74,7 +82,7 @@ class UpgradeCommand extends Command
      */
     protected function hasGeneratedKeyHash(Connection $connection, string $table): bool
     {
-        if ($connection->getDriverName() !== 'mysql' || ! $connection->getSchemaBuilder()->hasTable($table)) {
+        if (! $connection->getSchemaBuilder()->hasTable($table)) {
             return false;
         }
 

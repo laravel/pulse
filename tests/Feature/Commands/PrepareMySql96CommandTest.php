@@ -29,7 +29,7 @@ it('replaces the generated key hash columns from earlier versions', function () 
         ['timestamp' => now()->timestamp, 'type' => 'system', 'key' => 'server-2', 'value' => 'old'],
     ]);
 
-    expect(Artisan::call('pulse:upgrade'))->toBe(0);
+    expect(Artisan::call('pulse:prepare-mysql-9.6'))->toBe(0);
 
     $column = collect(Schema::getColumns('pulse_values'))->firstWhere('name', 'key_hash');
     expect($column['generation'])->toBeNull();
@@ -44,8 +44,8 @@ it('replaces the generated key hash columns from earlier versions', function () 
     ]);
 });
 
-it('does nothing when the tables are up to date', function () {
-    Artisan::call('pulse:upgrade');
+it('does nothing when the tables are ready', function () {
+    Artisan::call('pulse:prepare-mysql-9.6');
 
-    expect(Artisan::output())->toContain('Pulse tables are already up to date.');
+    expect(Artisan::output())->toContain(DB::connection()->getDriverName() === 'mysql' ? 'Pulse tables are ready for MySQL 9.6.' : 'Pulse is not using MySQL, so there is nothing to prepare.');
 });

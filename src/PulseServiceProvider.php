@@ -247,7 +247,7 @@ class PulseServiceProvider extends ServiceProvider
                 Commands\CheckCommand::class,
                 Commands\RestartCommand::class,
                 Commands\ClearCommand::class,
-                Commands\UpgradeCommand::class,
+                Commands\PrepareMySql96Command::class,
             ]);
 
             AboutCommand::add('Pulse', fn () => [
