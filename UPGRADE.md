@@ -9,8 +9,6 @@ php artisan vendor:publish --tag=pulse-migrations --force
 php artisan migrate
 ```
 
-The new migration migrates your existing data. On MySQL, it copies each Pulse table into a new table with a plain `key_hash` column, fills that column, rebuilds the indexes, and swaps the new table in. This takes around 10 to 15 seconds per million rows, and Pulse will not record data on MySQL until it has run.
-
 The migration only changes tables on MySQL, where `MD5()` is no longer available in generated columns from MySQL 9.6. On MariaDB, PostgreSQL, and SQLite it does nothing, and Pulse keeps generating the key hash in the database as before.
 
 # Beta to 1.x
