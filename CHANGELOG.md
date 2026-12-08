@@ -1,6 +1,14 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/pulse/compare/v1.11.0...1.x)
+## [Unreleased](https://github.com/laravel/pulse/compare/v1.12.0...1.x)
+
+## [v1.12.0](https://github.com/laravel/pulse/compare/v1.11.0...v1.12.0) - 2026-12-07
+
+### What's Changed
+
+* [1.x] Resolve middleware aliases for Livewire persistent middleware by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/pulse/pull/551
+
+**Full Changelog**: https://github.com/laravel/pulse/compare/v1.11.0...v1.12.0
 
 ## [v1.11.0](https://github.com/laravel/pulse/compare/v1.10.0...v1.11.0) - 2026-11-11
 
