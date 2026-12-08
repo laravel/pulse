@@ -1,12 +1,11 @@
 <?php
 
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Pulse\Facades\Pulse;
 
-it('replaces the generated key hash columns from earlier versions', function () {
+it('migrates the generated key hash columns from earlier versions', function () {
     if (DB::connection()->getDriverName() !== 'mysql' || version_compare(DB::connection()->getServerVersion(), '9.6', '>=')) {
         $this->markTestSkipped('Requires MySQL older than 9.6, which still supports MD5() in generated columns.');
     }
@@ -29,7 +28,7 @@ it('replaces the generated key hash columns from earlier versions', function () 
         ['timestamp' => now()->timestamp, 'type' => 'system', 'key' => 'server-2', 'value' => 'old'],
     ]);
 
-    expect(Artisan::call('pulse:prepare-mysql-9.6'))->toBe(0);
+    Pulse::ignore(fn () => (require __DIR__.'/../../../database/migrations/2026_12_06_000001_remove_generated_key_hash_from_pulse_tables.php')->up());
 
     $column = collect(Schema::getColumns('pulse_values'))->firstWhere('name', 'key_hash');
     expect($column['generation'])->toBeNull();
@@ -42,10 +41,4 @@ it('replaces the generated key hash columns from earlier versions', function () 
         md5('server-1') => 'new',
         md5('server-2') => 'old',
     ]);
-});
-
-it('does nothing when the tables are ready', function () {
-    Artisan::call('pulse:prepare-mysql-9.6');
-
-    expect(Artisan::output())->toContain(DB::connection()->getDriverName() === 'mysql' ? 'Pulse tables are ready for MySQL 9.6.' : 'Pulse is not using MySQL, so there is nothing to prepare.');
 });

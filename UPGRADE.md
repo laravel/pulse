@@ -1,12 +1,17 @@
 # Upgrade Guide
 
-# MySQL 9.6 Support
+# 1.x to 2.x
 
-- [Pulse now hashes keys itself on MySQL](https://github.com/laravel/pulse/pull/495). This is required if you are using MySQL. MySQL 9.6 removed the `MD5()` function that Pulse's `key_hash` generated columns used, and MySQL 9.6 will not start while those columns exist. After updating Pulse, run the `pulse:prepare-mysql-9.6` command before upgrading MySQL. Pulse will not record data on MySQL until this command has run.
+- [Pulse now hashes keys itself on MySQL](https://github.com/laravel/pulse/pull/495). This is required if you are using MySQL. MySQL 9.6 removed the `MD5()` function that Pulse's `key_hash` generated columns used, and MySQL 9.6 will not start while those columns exist. After updating Pulse, publish Pulse's migrations, overwriting the existing files, and run them before upgrading MySQL:
 
 ```shell
-php artisan pulse:prepare-mysql-9.6
+php artisan vendor:publish --tag=pulse-migrations --force
+php artisan migrate
 ```
+
+The new migration migrates your existing data. On MySQL, it copies each Pulse table into a new table with a plain `key_hash` column, fills that column, rebuilds the indexes, and swaps the new table in. This takes around 10 to 15 seconds per million rows, and Pulse will not record data on MySQL until it has run.
+
+The migration only changes tables on MySQL, where `MD5()` is no longer available in generated columns from MySQL 9.6. On MariaDB, PostgreSQL, and SQLite it does nothing, and Pulse keeps generating the key hash in the database as before.
 
 # Beta to 1.x
 
