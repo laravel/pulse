@@ -233,10 +233,6 @@ class PulseServiceProvider extends ServiceProvider
             $this->publishesMigrations([
                 __DIR__.'/../database/migrations' => database_path('migrations'),
             ], ['pulse', 'pulse-migrations']);
-
-            $this->publishesMigrations([
-                __DIR__.'/../database/upgrades' => database_path('migrations'),
-            ], 'pulse-upgrade-migrations');
         }
     }
 
@@ -251,6 +247,7 @@ class PulseServiceProvider extends ServiceProvider
                 Commands\CheckCommand::class,
                 Commands\RestartCommand::class,
                 Commands\ClearCommand::class,
+                Commands\UpgradeCommand::class,
             ]);
 
             AboutCommand::add('Pulse', fn () => [
