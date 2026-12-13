@@ -604,6 +604,31 @@ it('can sample at one', function () {
     expect(Pulse::ingest())->toBe(10);
 });
 
+it('samples deterministically without triggering integer overflow notices', function () {
+    Config::set('queue.default', 'database');
+    Config::set('pulse.recorders.'.Queues::class.'.sample_rate', 0.5);
+    Str::createUuidsUsing(fn () => '9a6569d9-ce2e-4e3a-924f-48e2de48a3b3');
+    $notices = [];
+    set_error_handler(function (int $level, string $message, string $file) use (&$notices) {
+        if (str_contains($file, DIRECTORY_SEPARATOR.'src'.DIRECTORY_SEPARATOR.'Recorders'.DIRECTORY_SEPARATOR)) {
+            $notices[] = $message;
+        }
+
+        return false;
+    }, E_NOTICE | E_WARNING);
+
+    try {
+        Bus::dispatchToQueue(new MyJob);
+        Pulse::ingest();
+    } finally {
+        restore_error_handler();
+        Str::createUuidsUsing();
+    }
+
+    expect($notices)->toBe([]);
+    expect(queueAggregates())->toHaveCount(4);
+});
+
 it("doesn't sample subsequent events for jobs that aren't initially sampled", function () {
     Config::set('queue.default', 'database');
     Config::set('pulse.recorders.'.Queues::class.'.sample_rate', 0.5);

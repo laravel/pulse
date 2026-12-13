@@ -22,7 +22,7 @@ trait Sampling
      */
     protected function shouldSampleDeterministically(string $seed): bool
     {
-        $value = hexdec(md5($seed)) / pow(16, 32); // Scale to 0-1
+        $value = hexdec(substr(md5($seed), 0, 8)) / pow(16, 8); // Scale to 0-1
 
         return $value <= Config::get('pulse.recorders.'.static::class.'.sample_rate', 1);
     }
