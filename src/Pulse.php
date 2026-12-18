@@ -88,6 +88,16 @@ class Pulse
     protected $css = [__DIR__.'/../dist/pulse.css'];
 
     /**
+     * The CSP nonce to use for style and script tags.
+     */
+    protected ?string $nonce = null;
+
+    /**
+     * The HTML attribute containing the CSP nonce.
+     */
+    protected string $nonceAttribute = '';
+
+    /**
      * Indicates that Pulse is currently evaluating the buffer.
      */
     protected bool $evaluatingBuffer = false;
@@ -511,7 +521,7 @@ class Pulse
                     throw new RuntimeException("Unable to load Pulse dashboard CSS path [$css].");
                 }
 
-                return $carry."<style>{$contents}</style>".PHP_EOL;
+                return $carry."<style{$this->nonceAttribute}>{$contents}</style>".PHP_EOL;
             }
         }, '');
     }
@@ -531,7 +541,25 @@ class Pulse
             throw new RuntimeException('Unable to load the Pulse dashboard JavaScript.');
         }
 
-        return "<script>{$livewire}</script>".PHP_EOL."<script>{$pulse}</script>".PHP_EOL;
+        return "<script{$this->nonceAttribute}>{$livewire}</script>".PHP_EOL."<script{$this->nonceAttribute}>{$pulse}</script>".PHP_EOL;
+    }
+
+    /**
+     * Set or return the CSP nonce to use for style and script tags.
+     */
+    public function cspNonce(?string $nonce = null): string|self|null
+    {
+        if (func_num_args() === 0) {
+            return $this->nonce;
+        }
+
+        $this->nonce = $nonce;
+
+        $this->nonceAttribute = $nonce === null
+            ? ''
+            : ' nonce="'.htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8').'"';
+
+        return $this;
     }
 
     /**
