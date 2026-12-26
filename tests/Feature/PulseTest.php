@@ -252,6 +252,22 @@ it('rescues exceptions that occur while filtering', function () {
     expect($handled)->toBe(true);
 });
 
+it('continues resolving lazy entries when one of them throws an exception', function () {
+    App::instance(Storage::class, $storage = new StorageFake);
+    $handled = [];
+    Pulse::handleExceptionsUsing(function ($e) use (&$handled) {
+        $handled[] = $e->getMessage();
+    });
+
+    Pulse::lazy(fn () => Pulse::record('type', 'first'));
+    Pulse::lazy(fn () => throw new RuntimeException('Whoops!'));
+    Pulse::lazy(fn () => Pulse::record('type', 'second'));
+    Pulse::ingest();
+
+    expect($handled)->toBe(['Whoops!']);
+    expect($storage->stored->pluck('key')->all())->toBe(['first', 'second']);
+});
+
 it('strips arguments from persistent middleware', function () {
     App::forgetInstance(LivewireManager::class);
     Facade::clearResolvedInstance('livewire');
