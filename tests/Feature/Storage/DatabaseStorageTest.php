@@ -497,3 +497,13 @@ it('collapses values with the same key into a single upsert', function () {
     expect($values)->toHaveCount(1);
     expect($values[0]->value)->toBe('345');
 });
+
+it('does not collapse values with different numeric keys', function () {
+    Pulse::set('stock', '00123', '5');
+    Pulse::set('stock', '123', '10');
+    Pulse::ingest();
+
+    $values = Pulse::ignore(fn () => DB::table('pulse_values')->orderBy('key')->pluck('value', 'key')->all());
+
+    expect($values)->toBe(['00123' => '5', 123 => '10']);
+});
