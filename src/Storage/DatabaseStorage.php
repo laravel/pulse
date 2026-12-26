@@ -416,7 +416,7 @@ class DatabaseStorage implements Storage
      */
     protected function collapseValues(Collection $values): Collection
     {
-        return $values->reverse()->unique(fn (Value $value) => [$value->key, $value->type]);
+        return $values->reverse()->unique(fn (Value $value) => [$value->key, $value->type], strict: true);
     }
 
     /**
