@@ -384,7 +384,9 @@ class Pulse
      */
     protected function resolveLazyEntries(): void
     {
-        $this->rescue(fn () => $this->lazy->each(fn ($lazy) => $lazy()));
+        foreach ($this->lazy as $lazy) {
+            $this->rescue($lazy);
+        }
 
         $this->lazy = collect([]);
     }
